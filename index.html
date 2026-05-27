@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SpinGuess</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body{
+        background: linear-gradient(135deg,#dffcff,#ffe4fb);
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        padding:20px;
+    }
+
+    .container{
+        width:100%;
+        max-width:500px;
+        background:white;
+        border-radius:25px;
+        padding:25px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.15);
+        text-align:center;
+    }
+
+    h1{
+        color:#00bcd4;
+        font-size:40px;
+        margin-bottom:10px;
+    }
+
+    .subtitle{
+        color:#ff4fc3;
+        margin-bottom:20px;
+    }
+
+    select{
+        width:100%;
+        padding:12px;
+        border:none;
+        border-radius:12px;
+        background:#ecffff;
+        font-size:18px;
+        margin-bottom:20px;
+        outline:none;
+    }
+
+    .inputs{
+        display:grid;
+        gap:12px;
+        margin-bottom:25px;
+    }
+
+    .inputs input{
+        padding:14px;
+        border:none;
+        border-radius:12px;
+        font-size:16px;
+        color:#333;
+        font-weight:bold;
+        outline:none;
+    }
+
+    .spin-box{
+        width:250px;
+        height:250px;
+        margin:20px auto;
+        border-radius:50%;
+        border:10px solid #00d4ff;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:linear-gradient(135deg,#00e5ff,#ff8de1);
+        color:white;
+        font-size:28px;
+        font-weight:bold;
+        transition:transform 4s cubic-bezier(0.17, 0.67, 0.2, 1);
+        box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    button{
+        padding:14px 35px;
+        border:none;
+        border-radius:15px;
+        background:linear-gradient(135deg,#00cfff,#ff69d2);
+        color:white;
+        font-size:20px;
+        cursor:pointer;
+        font-weight:bold;
+        transition:0.3s;
+    }
+
+    button:hover{
+        transform:scale(1.05);
+    }
+
+    .winner{
+        margin-top:20px;
+        font-size:24px;
+        color:#ff1493;
+        font-weight:bold;
+    }
+
+    .footer{
+        margin-top:25px;
+        color:#666;
+        font-size:15px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>SpinGuess</h1>
+    <div class="subtitle">Choose Who Wins 🎡</div>
+
+    <select id="countSelect">
+        <option value="2">2 Names</option>
+        <option value="3">3 Names</option>
+        <option value="4">4 Names</option>
+        <option value="5">5 Names</option>
+        <option value="6">6 Names</option>
+    "    <option value="7">7 Names</option>
+        <option value="8">8 Names</option>
+        <option value="9">9 Names</option>
+    </select>
+
+    <div class="inputs" id="inputs"></div>
+
+    <div class="spin-box" id="wheel">
+        SPIN
+    </div>
+
+    <button onclick="spinWheel()">SPIN NOW</button>
+
+    <div class="winner" id="winnerText"></div>
+
+    <div class="footer">
+        Created by Adhyan Sarthak
+    </div>
+
+</div>
+
+<script>
+
+const colors = [
+    "#ffd6ec",
+    "#d8f9ff",
+    "#ffe7c7",
+    "#e6d9ff",
+    "#d9ffd9",
+    "#fff0f5",
+    "#dff6ff",
+    "#ffe0ff",
+    "#f0ffd6"
+];
+
+const inputsDiv = document.getElementById("inputs");
+const countSelect = document.getElementById("countSelect");
+const wheel = document.getElementById("wheel");
+const winnerText = document.getElementById("winnerText");
+
+function createInputs(){
+    inputsDiv.innerHTML = "";
+
+    let count = parseInt(countSelect.value);
+
+    for(let i=0;i<count;i++){
+
+        let input = document.createElement("input");
+
+        input.placeholder = "Enter Name " + (i+1);
+        input.style.background = colors[i];
+
+        inputsDiv.appendChild(input);
+    }
+}
+
+countSelect.addEventListener("change", createInputs);
+
+createInputs();
+
+function spinWheel(){
+
+    let inputs = document.querySelectorAll(".inputs input");
+
+    let names = [];
+
+    inputs.forEach(input=>{
+        if(input.value.trim() !== ""){
+            names.push(input.value.trim());
+        }
+    });
+
+    if(names.length < 2){
+        alert("Please enter at least 2 names");
+        return;
+    }
+
+    let randomIndex = Math.floor(Math.random() * names.length);
+
+    let winner = names[randomIndex];
+
+    let rotation = 3600 + Math.floor(Math.random()*1000);
+
+    wheel.style.transform = `rotate(${rotation}deg)`;
+
+    winnerText.innerHTML = "";
+
+    setTimeout(()=>{
+
+        wheel.innerHTML = winner;
+
+        winnerText.innerHTML = "Winner : " + winner + " 🎉";
+
+        speakWinner(winner);
+
+    },4000);
+}
+
+function speakWinner(name){
+
+    let speech = new SpeechSynthesisUtterance();
+
+    speech.text = name + " is the winner";
+
+    speech.volume = 1;
+
+    speech.rate = 0.9;
+
+    speech.pitch = 1;
+
+    speech.lang = "en-US";
+
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+</body>
+</html>
